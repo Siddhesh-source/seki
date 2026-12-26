@@ -328,10 +328,10 @@ var guards = []guard{
 		"math.max(last, m[REFUSED], 1)", "last", "TestSeldom", "./internal/fair"},
 	{"who starts late is not taken for small", "internal/fair/fair.lua",
 		"math.max(0.1, 1 - m[LATE])", "1", "TestLateStart", "./internal/fair"},
-	{"the probe asks every node", "cmd/seki-probe/main.go",
-		"%len(clients)", "%1", "TestAllNodes", "./cmd/seki-probe"},
 	{"a restore closes strict limits", "internal/algorithm/postgres.sql",
 		"IF restored IS NOT NULL THEN", "IF false THEN", "TestRestored", "./internal/algorithm"},
+	{"the probe asks every node", "cmd/seki-probe/main.go",
+		"%len(clients)", "%1", "TestAllNodes", "./cmd/seki-probe"},
 	{"a dead connection is left", "sdk/go/seki.go",
 		"Time: 10 * time.Second", "Time: 10 * time.Hour", "TestDeadMachine", "./sdk/go"},
 }
