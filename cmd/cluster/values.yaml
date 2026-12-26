@@ -1,0 +1,21 @@
+image: {repository: seki, tag: one, pullPolicy: Never}
+secret: seki
+config:
+  plaintext: true
+  key_secret_file: key
+  clients: clients.json
+  redis: {addresses: ["redis:6379"], pool: 32}
+policies:
+  bench:
+    namespace: bench
+    policies:
+      - id: hot
+        match: {hot: "*"}
+        algorithm: {type: token_bucket, limit: 50, window: 1s, burst: 50}
+        profile: standard
+        accounting: compensated
+        on_failure: {mode: closed}
+service: {type: NodePort, nodePorts: {grpc: 30081}}
+resources:
+  requests: {cpu: 100m, memory: 64Mi}
+  limits: {cpu: "2", memory: 256Mi}
