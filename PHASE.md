@@ -378,7 +378,7 @@ v1.0.0, or a list of what is missing.
 - [x] Install, upgrade, roll back, scale and lose a machine on Kubernetes, all under load.
 - [ ] A 24-hour soak passes with the release candidate itself.
 - [x] Every alarm is triggered on purpose and arrives.
-- [ ] Policies are restored on an empty system. Strict quotas come back closed, not refilled.
+- [x] Policies are restored on an empty system. Strict quotas come back closed, not refilled.
 - [ ] Signature, SBOM and provenance are checked from another machine.
 - [ ] Every row in `TRACEABILITY.md` is Proven, and every target has a passing result.
 - [ ] An independent person has reviewed security, or the release says plainly that nobody has.
@@ -393,7 +393,11 @@ v1.0.0, or a list of what is missing.
 | B24 | `soak_memory_growth` | ≤ 0.05 ratio | Memory of a node, hour 24 against hour 1 |
 | B25 | `policy_restore_minutes` | ≤ 30 min | From lost policy store to serving restored policies |
 
-**So far:** all nine alarms [arrived](bench/results/raw/alarms.json), pages within a minute. (The raw 480 seconds for `SekiRefusalsJumped` begin about 7 minutes before the policies change, because the trial waits first: the alarm compares with ten minutes ago.) The trial also found a mistake: the probe asked only the nodes that were there when it started, so it would have missed a fault in a later one.
+**So far:** after the loss of PostgreSQL, its standby and all disks, new nodes decided by the last policies within [8 seconds](bench/results/B25.json), and strict limits came back closed. The database was small and everything ran on one machine; a large one takes longer to copy.
+
+B07, B23 and B24 wait for a machine of their own ([#128](https://github.com/Siddhesh-source/seki/issues/128)), like those of T5 ([#51](https://github.com/Siddhesh-source/seki/issues/51)). Until then there are only release candidates.
+
+All nine alarms [arrived](bench/results/raw/alarms.json), pages within a minute. (The raw 480 seconds for `SekiRefusalsJumped` begin about 7 minutes before the policies change, because the trial waits first: the alarm compares with ten minutes ago.) The trial also found a mistake: the probe asked only the nodes that were there when it started, so it would have missed a fault in a later one.
 
 On [Kubernetes](bench/results/raw/kubernetes.json), an upgrade, a rollback and scaling cost no decision out of 54,494. A machine that is killed costs a part of them for about a minute (59 seconds here), until Kubernetes takes it out of the service. Callers then use their fallback.
 

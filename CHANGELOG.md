@@ -4,6 +4,10 @@ Follows [Keep a Changelog](https://keepachangelog.com) and [Semantic Versioning]
 
 ## Unreleased
 
+## 1.0.0-rc.1 - 2026-12-27
+
+A candidate for v1. Six of 25 targets have no passing result yet: [latency and the 24-hour soak](https://github.com/Siddhesh-source/seki/issues/128), [outages and overload](https://github.com/Siddhesh-source/seki/issues/51). No independent person has reviewed its security.
+
 ### Added
 - An image, a Helm chart, Compose with dashboards and alarms, runbooks, and `seki-probe`, which checks from outside that a limit holds.
 - `seki restored` and `seki release`: strict limits stay closed after a restore from a backup.
