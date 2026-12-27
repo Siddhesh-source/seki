@@ -92,7 +92,12 @@ func TestOnPostgres(t *testing.T) {
 // behaves like one that was used up at that moment. Once released, it does not.
 func TestRestored(t *testing.T) {
 	t.Parallel()
-	db, err := pgxpool.New(t.Context(), testenv.Postgres(t).DSN())
+	c, err := pgxpool.ParseConfig(testenv.Postgres(t).DSN())
+	if err != nil {
+		t.Fatal(err)
+	}
+	c.ConnConfig.RuntimeParams["synchronous_commit"] = "off" // nothing is lost here, and the disk is slow
+	db, err := pgxpool.NewWithConfig(t.Context(), c)
 	if err != nil {
 		t.Fatal(err)
 	}
