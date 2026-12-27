@@ -1,0 +1,14 @@
+{
+  "target": "B25",
+  "commit": "69a0ba0047e923530362a6f94641eff536953d28",
+  "date": "2026-12-27",
+  "machine": "AMD Ryzen 7 7435HS, 8 cores, 16 threads, 11.7 GB for WSL2, Ubuntu 24.04",
+  "topology": "All on one machine: 2 nodes, 1 Redis 8.12.2, PostgreSQL 18.7 with a synchronous standby, the archive in a volume of its own",
+  "command": "go run ./cmd/restore -redis 127.0.0.1:6399 -machine AMD Ryzen 7 7435HS, 8 cores, 16 threads, 11.7 GB for WSL2, Ubuntu 24.04 -topology All on one machine: 2 nodes, 1 Redis 8.12.2, PostgreSQL 18.7 with a synchronous standby, the archive in a volume of its own",
+  "runs": [
+    0.0960102055,
+    0.13636932675,
+    0.0948320539
+  ],
+  "raw": "bench/results/raw/B25.json"
+}
