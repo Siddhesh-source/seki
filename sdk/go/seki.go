@@ -21,6 +21,7 @@ import (
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/credentials"
 	"google.golang.org/grpc/credentials/insecure"
+	"google.golang.org/grpc/keepalive"
 	"google.golang.org/grpc/status"
 
 	pb "github.com/Siddhesh-source/seki/sdk/go/sekiv1"
@@ -91,6 +92,9 @@ func New(o Options) (*Client, error) {
 	}
 	conn, err := grpc.NewClient(o.Address, grpc.WithTransportCredentials(security), grpc.WithPerRPCCredentials(bearer{o.Token, o.Plaintext}),
 		grpc.WithDisableRetry(), // the client itself knows when it is safe
+		// A machine that dies closes no connection. Without this, calls would
+		// go on failing there until the system gives up, after minutes.
+		grpc.WithKeepaliveParams(keepalive.ClientParameters{Time: 10 * time.Second, Timeout: 3 * time.Second}),
 		grpc.WithDefaultServiceConfig(`{"loadBalancingConfig":[{"round_robin":{}}]}`))
 	if err != nil {
 		return nil, fmt.Errorf("seki: %w", err)

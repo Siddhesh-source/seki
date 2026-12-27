@@ -332,4 +332,6 @@ var guards = []guard{
 		"%len(clients)", "%1", "TestAllNodes", "./cmd/seki-probe"},
 	{"a restore closes strict limits", "internal/algorithm/postgres.sql",
 		"IF restored IS NOT NULL THEN", "IF false THEN", "TestRestored", "./internal/algorithm"},
+	{"a dead connection is left", "sdk/go/seki.go",
+		"Time: 10 * time.Second", "Time: 10 * time.Hour", "TestDeadMachine", "./sdk/go"},
 }
