@@ -114,3 +114,26 @@ jobs:
         with:
           go-version-file: go.mod
       - run: go run golang.org/x/vuln/cmd/govulncheck@v1.11.0 ./... ./sdk/go/...
+
+  package:
+    name: Package
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.code != 'false' }} # also if nobody could tell
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: docker build -f deploy/docker/Dockerfile -t seki .
+      - run: docker compose -f deploy/compose/compose.yaml --profile monitoring --profile tools config --quiet
+      - run: helm lint --strict deploy/helm/seki -f cmd/cluster/values.yaml
+      - run: helm template seki deploy/helm/seki -f cmd/cluster/values.yaml --set autoscaling.enabled=true --set prometheusRule.enabled=true > /dev/null
+      - name: The limits of the quickstart hold
+        run: |
+          compose() { docker compose -f deploy/compose/compose.yaml "$@"; }
+          compose up -d --wait seki || { compose logs; exit 1; }
+          compose run --rm -T sekictl -reason first apply /etc/seki/shop.json
+          sleep 2
+          ask() { curl -sS localhost:8080/v1/decisions -H 'Authorization: Bearer seki_example' -d '{"descriptors": {"tenant": "t", "user": "u", "endpoint": "login"}}' | jq -c .allowed; }
+          test "$(for _ in 1 2 3 4; do ask; done | xargs)" = "true true true false"
