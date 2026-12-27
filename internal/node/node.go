@@ -347,6 +347,8 @@ func (n *Node) listen(ctx context.Context, c *Config, svc *service.Service, id *
 		// Now and then a client connects anew, so that new nodes get their share.
 		grpc.KeepaliveParams(keepalive.ServerParameters{MaxConnectionIdle: 5 * time.Minute, MaxConnectionAge: 10 * time.Minute,
 			MaxConnectionAgeGrace: time.Minute, Time: time.Minute, Timeout: 20 * time.Second}),
+		// Clients may look every 10 seconds whether this node is still there.
+		grpc.KeepaliveEnforcementPolicy(keepalive.EnforcementPolicy{MinTime: 5 * time.Second}),
 	}
 	serveREST := func() error { return n.rest.Serve(rest) }
 	if c.TLS != nil {
