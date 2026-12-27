@@ -44,6 +44,41 @@ func InstallPostgres(ctx context.Context, dsn string) error {
 	})
 }
 
+// ErrNothingRestored means that no restore is marked, so none can be released.
+var ErrNothingRestored = errors.New("no restore is waiting for a release")
+
+// Restored closes every strict limit after the database came back from a
+// backup: what was counted since then is unknown. A window stays closed until
+// it ends, and a limit that refills starts empty. Call it before nodes use the
+// database.
+func Restored(ctx context.Context, dsn, reason string) error {
+	return change(ctx, dsn, `INSERT INTO seki.restored (at, reason)
+		VALUES ((extract(epoch FROM clock_timestamp()) * 1000000)::bigint, $1)`, reason)
+}
+
+// Release opens them again, if a person knows better. That may hand out quota
+// twice.
+func Release(ctx context.Context, dsn, reason string) error {
+	return change(ctx, dsn, `UPDATE seki.restored SET released = clock_timestamp(), released_by = session_user, released_reason = $1
+		WHERE released IS NULL`, reason)
+}
+
+func change(ctx context.Context, dsn, text, reason string) error {
+	if reason == "" {
+		return errors.New("needs a reason: it is kept")
+	}
+	c, err := pgx.Connect(ctx, dsn)
+	if err != nil {
+		return err
+	}
+	defer c.Close(context.WithoutCancel(ctx))
+	tag, err := c.Exec(ctx, text, reason)
+	if err == nil && tag.RowsAffected() == 0 {
+		err = ErrNothingRestored
+	}
+	return err
+}
+
 const unconfirmed = "seki: commit was not confirmed"
 
 // OpenPostgres returns a PostgreSQL that has passed its check.
