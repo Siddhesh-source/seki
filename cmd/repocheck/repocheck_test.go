@@ -97,6 +97,7 @@ func TestEvidenceIsEnforced(t *testing.T) {
 		"one run violates":     {"bench/results/B02.json", "0,0,0", "0,0,1", "target B02 is not met"},
 		"two runs":             {"bench/results/B01.json", "900,", "", "at least three runs"},
 		"no raw output":        {"bench/raw.txt", "", "", "raw output is missing"},
+		"empty raw output":     {"bench/raw.txt", "raw", "", "raw output is missing"},
 		"short commit":         {"bench/results/B01.json", "aaaa", "", "incomplete"},
 		"requirement open":     {"docs/TRACEABILITY.md", "Proven", "Planned", "R-1 is not Proven"},
 		"no evidence":          {"docs/TRACEABILITY.md", "[test](proof.md)", "trust me", "without a link"},

@@ -192,7 +192,7 @@ func checkResult(root string, t target) (met bool, problem string) {
 	if !filepath.IsLocal(r.Raw) {
 		return false, "raw output must be inside the repository"
 	}
-	if _, err := os.Stat(filepath.Join(root, r.Raw)); err != nil {
+	if raw, err := os.Stat(filepath.Join(root, r.Raw)); err != nil || raw.Size() == 0 {
 		return false, "raw output is missing"
 	}
 	if len(r.Runs) < 3 {
