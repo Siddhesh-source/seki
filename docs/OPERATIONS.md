@@ -1,6 +1,6 @@
 # Operations
 
-The plan for running Seki. A runbook counts only after it has been practised (T10).
+How to run Seki: where, how to see that it is well, and what to do if not.
 
 ## 1. Ways to run it
 
@@ -14,6 +14,17 @@ The plan for running Seki. A runbook counts only after it has been practised (T1
 Kubernetes and Helm cover all but `dev`. A simulated second region on one machine does **not** prove a regional deployment.
 
 **On AWS, everything stays within the free tier** ([D-014](DECISIONS.md)): a hosted demo is the `dev` profile on one small server. The other profiles run locally, with Kubernetes in kind.
+
+**On Kubernetes:** [`deploy/helm/seki`](../deploy/helm/seki) needs a Redis and a Secret that exist already.
+
+```sh
+kubectl create secret generic seki --from-file=key --from-file=clients.json --from-file=tls.crt --from-file=tls.key
+helm install seki deploy/helm/seki -f my-values.yaml --wait
+```
+
+`config` in the values is `seki.json` (§7), and the files of the Secret are beside it. The chart runs three nodes on different machines, keeps two of them during maintenance, replaces them one by one, and closes all ports but those for decisions. For more nodes under load, set `autoscaling.enabled`. All choices are in [`values.yaml`](../deploy/helm/seki/values.yaml).
+
+**With Docker Compose:** [`deploy/compose`](../deploy/compose/compose.yaml) has everything, also dashboards and alarms (`--profile monitoring`). Its secrets are public, so it is only for trying.
 
 **Redis Cluster needs TLS between its nodes** (`tls-cluster yes`). Redis 8.12 refuses to start a cluster without it, unless its protection is turned off. Only our tests turn it off.
 
@@ -35,29 +46,36 @@ Kubernetes and Helm cover all but `dev`. A simulated second region on one machin
 | `seki_decision_seconds` | interface, outcome |
 | `seki_running_decisions` | |
 | `seki_backend_seconds`, `seki_backend_errors_total` | backend, operation |
-| `seki_backend_away`, `seki_backend_waiting` | backend |
+| `seki_backend_away`, `seki_backend_waiting`, `seki_backend_memory_ratio` | backend |
 | `seki_new_keys_total` | namespace |
 | `seki_hot_requests_total` | namespace, policy |
 | `seki_lease_requests_total` | namespace, operation, outcome |
-| `seki_policy_version`, `seki_policy_age_seconds` | namespace |
+| `seki_policy_revision`, `seki_policy_age_seconds` | namespace, none |
 | `seki_leases`, `seki_lease_wasted_tokens_total` | kind |
 | `seki_adaptive_share` | namespace, policy |
 
 **Never a label:** user, address, key, request ID. The hottest keys are available as hashes from a protected call, in a list of fixed size.
 
+**The dashboard** is [`deploy/grafana/seki.json`](../deploy/grafana/seki.json).
+
+**`seki-probe` checks from outside that a limit holds.** Every 30 seconds it uses one up through all nodes, and counts what they let through. It needs the policy in [`probe.json`](../deploy/compose/seki/probe.json) and a client of its own. Without it, nobody would notice a limit that lets through too much.
+
 Logs are JSON with a correlation ID. Traces keep a sample, all errors and all slow decisions.
 
 ## 4. Alarms and runbooks
 
-| Alarm | Severity | Runbook, written in T10 |
+| Alarm | Severity | Runbook |
 |---|---|---|
-| Error budget used too fast | Page | Which part is slow or failing |
-| Degraded decisions | Page | Backend loss |
-| More admitted than the bound | Page | Wrong enforcement |
-| Policy versions differ for 1 minute | Ticket | Policy distribution |
-| Memory of Redis above 75% | Ticket | Capacity and new keys |
-| Refusals jump after a policy change | Page | Rollback |
-| Lease or region budget stuck | Ticket | Leases and regions |
+| Error budget used too fast, `SekiErrorBudgetFast` and `Slow` | Page | [error-budget](RUNBOOKS.md#error-budget) |
+| Degraded decisions, `SekiDegraded` | Page | [degraded](RUNBOOKS.md#degraded) |
+| More admitted than the limit, `SekiTooManyAdmitted` | Page | [excess](RUNBOOKS.md#excess) |
+| Nobody checks that, `SekiProbeSilent` | Ticket | [excess](RUNBOOKS.md#excess) |
+| Policies differ for a minute, `SekiPoliciesDiffer` | Ticket | [policies](RUNBOOKS.md#policies) |
+| Refusals jump after a change of policies, `SekiRefusalsJumped` | Page | [rollback](RUNBOOKS.md#rollback) |
+| Redis is over 75% full, `SekiRedisFull` | Ticket | [memory](RUNBOOKS.md#memory) |
+| Budgets are lost again and again, `SekiBudgetsLost` | Ticket | [leases](RUNBOOKS.md#leases) |
+
+The rules are in [`alarms.yaml`](../deploy/helm/seki/files/alarms.yaml), for Prometheus or, with `prometheusRule.enabled`, its operator. `go run ./cmd/alarms` triggers each one on purpose and waits until it arrives.
 
 ## 5. Backup and recovery
 
@@ -67,9 +85,17 @@ Logs are JSON with a correlation ID. Traces keep a sample, all errors and all sl
 | Strict quotas | Synchronous standby, and the same archive | 0 in a failover | 30 minutes |
 | Redis counters | None | All | Start empty |
 
-**Old counters are not restored.** A copy from yesterday would grant quota already used. After restoring *strict* quotas from an archive, the affected windows stay closed until they end, or an operator releases them, and the audit log records it.
+**Old counters are not restored.** A copy from yesterday would grant quota already used. After restoring PostgreSQL, close the strict quotas **before any node starts**:
+
+```sh
+seki -config seki.json restored "disk lost, back to 12:00"
+```
+
+Every window that was open then stays closed until it ends, also for keys that the backup does not know. A limit that refills starts empty. If you know that nothing was lost, `seki -config seki.json release REASON` opens them again. The table `seki.restored` keeps when, who and why ([D-058](DECISIONS.md)). A node cannot see by itself that its database is an old one: without this step, it grants again what was used after the backup.
 
 ## 6. Upgrades
+
+`helm upgrade`, and `helm rollback seki` if it was a mistake. Check a release first with [`deploy/verify.sh`](../deploy/verify.sh).
 
 One node at a time. A new version reads the state and the policies of the version before. A changed state format gets a new key prefix, and the release notes state the one-time effect on limits. Database changes only add until the older version is gone.
 

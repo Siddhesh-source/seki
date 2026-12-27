@@ -2,6 +2,8 @@
 //
 //	seki -config FILE           answer until SIGTERM
 //	seki -config FILE install   create or upgrade the schemas in PostgreSQL
+//	seki -config FILE restored REASON   after a restore from a backup, before any node starts: close all strict limits
+//	seki -config FILE release REASON    open them again before their windows end
 //	seki token                  make a credential for a client
 package main
 
@@ -52,6 +54,8 @@ func run(ctx context.Context, log *slog.Logger) error {
 	case "":
 	case "install":
 		return node.Install(ctx, c)
+	case "restored", "release":
+		return node.Restore(ctx, c, flag.Arg(0) == "release", flag.Arg(1))
 	default:
 		return fmt.Errorf("unknown command %q", flag.Arg(0))
 	}

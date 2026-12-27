@@ -1,0 +1,59 @@
+[
+  {
+    "minutes": 0.0960102055,
+    "seconds_since_the_loss": {
+      "both nodes decide by the last policies": 5.760611739,
+      "database restored, with a standby": 3.647099368
+    },
+    "changes_before_and_after": 4,
+    "used_before_the_loss": {
+      "in the archive": 100,
+      "in the backup": 50,
+      "nowhere": 100
+    },
+    "admitted_after_the_restore": {
+      "in the archive": 0,
+      "in the backup": 0,
+      "never seen": 0,
+      "nowhere": 0
+    }
+  },
+  {
+    "minutes": 0.13636932675,
+    "seconds_since_the_loss": {
+      "both nodes decide by the last policies": 8.182158843,
+      "database restored, with a standby": 6.013814692
+    },
+    "changes_before_and_after": 4,
+    "used_before_the_loss": {
+      "in the archive": 100,
+      "in the backup": 50,
+      "nowhere": 100
+    },
+    "admitted_after_the_restore": {
+      "in the archive": 0,
+      "in the backup": 0,
+      "never seen": 0,
+      "nowhere": 0
+    }
+  },
+  {
+    "minutes": 0.0948320539,
+    "seconds_since_the_loss": {
+      "both nodes decide by the last policies": 5.6899227329999995,
+      "database restored, with a standby": 3.640247452
+    },
+    "changes_before_and_after": 4,
+    "used_before_the_loss": {
+      "in the archive": 100,
+      "in the backup": 50,
+      "nowhere": 100
+    },
+    "admitted_after_the_restore": {
+      "in the archive": 0,
+      "in the backup": 0,
+      "never seen": 0,
+      "nowhere": 0
+    }
+  }
+]

@@ -19,6 +19,19 @@ CREATE TABLE IF NOT EXISTS seki.record (
   dies  bigint NOT NULL
 );
 
+-- When this database came back from a backup. What was counted after the backup
+-- is lost, also for keys that it never had. So everything counts as used up at
+-- that moment, until a person releases it. Nothing is ever removed here.
+CREATE TABLE IF NOT EXISTS seki.restored (
+  at       bigint PRIMARY KEY, -- microseconds since 1970
+  who      text NOT NULL DEFAULT session_user,
+  reason   text NOT NULL CHECK (reason <> ''),
+  released timestamptz,
+  released_by     text,
+  released_reason text,
+  CHECK ((released IS NULL) = (released_by IS NULL) AND (released IS NULL) = (coalesce(released_reason, '') = ''))
+);
+
 -- This kind of index does not make updates of a row more expensive.
 CREATE INDEX IF NOT EXISTS state_dies ON seki.state USING brin (dies);
 CREATE INDEX IF NOT EXISTS record_dies ON seki.record USING brin (dies);
@@ -225,6 +238,27 @@ BEGIN
   END CASE;
 END $$;
 
+-- The state of a limit that was used up when the database was restored. What
+-- happened since then stays. now chooses the window.
+CREATE OR REPLACE FUNCTION seki.closed_1(kind text, n bigint[], a bigint[], restored bigint, now bigint) RETURNS bigint[]
+LANGUAGE plpgsql IMMUTABLE AS $$
+DECLARE
+  fresh boolean := cardinality(n) = 0;
+  start bigint;
+BEGIN
+  CASE kind
+  WHEN 'gcra' THEN RETURN ARRAY[greatest(n[1], restored + a[2])];
+  WHEN 'fixed_window' THEN
+    SELECT w.start INTO start FROM seki.window_1(CASE WHEN fresh THEN now ELSE greatest(now, n[1]) END, a) w;
+    IF start <= restored THEN RETURN ARRAY[start, a[1]]; END IF;
+  WHEN 'token_bucket' THEN IF fresh OR n[2] < restored THEN RETURN ARRAY[0, restored, a[2]]; END IF;
+  WHEN 'leaky_bucket' THEN IF fresh OR n[2] < restored THEN RETURN ARRAY[a[3] * a[2], restored, a[2]]; END IF;
+  WHEN 'sliding_window_counter' THEN IF fresh OR n[1] < restored THEN RETURN ARRAY[restored, a[1]]; END IF;
+  WHEN 'sliding_window_log' THEN IF fresh OR n[cardinality(n) - 1] < restored THEN RETURN ARRAY[restored, a[1]]; END IF;
+  END CASE;
+  RETURN n;
+END $$;
+
 -- Locks the rows of a request, always in the same order, and creates those
 -- that are missing.
 CREATE OR REPLACE FUNCTION seki.lock_1(keys text[]) RETURNS void
@@ -267,6 +301,7 @@ LANGUAGE plpgsql AS $$
 DECLARE
   now bigint; answer bigint[]; own bigint[]; skip int; held record; j record; old record;
   agreed boolean := true; before bigint; repeated boolean := false; created bigint := 0;
+  restored bigint;
 BEGIN
   IF test_now IS NULL THEN PERFORM seki.strict_1(); END IF;
   IF memo <> '' THEN
@@ -294,6 +329,7 @@ BEGIN
     END IF;
   END IF;
 
+  SELECT max(r.at) INTO restored FROM seki.restored r WHERE r.released IS NULL;
   FOR counts IN 0 .. 1 LOOP
     EXIT WHEN counts = 1 AND NOT agreed;
     answer := ARRAY[0::bigint, 0];
@@ -303,6 +339,7 @@ BEGIN
       skip := skip + sizes[i];
       SELECT s.numbers, s.dies INTO held FROM seki.state s WHERE s.key = keys[i];
       IF held.dies <= now THEN held.numbers := '{}'; END IF;
+      IF restored IS NOT NULL THEN held.numbers := seki.closed_1(kinds[i], held.numbers, own, restored, now); END IF;
       SELECT * INTO j FROM seki.judge_1(kinds[i], held.numbers, own, cost, now);
       IF j.fits IS NULL THEN RETURN ARRAY[-1::bigint, i, j.at]; END IF;
       agreed := agreed AND j.fits;

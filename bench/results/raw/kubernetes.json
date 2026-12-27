@@ -1,0 +1,90 @@
+{
+  "steps": [
+    {
+      "name": "nothing",
+      "seconds": 15.001009592,
+      "sent": 7500,
+      "failed": 0,
+      "why": {},
+      "seconds_from_the_first_to_the_last_failure": 0,
+      "P50": 1.498598,
+      "P99": 4.301351
+    },
+    {
+      "name": "upgrade",
+      "seconds": 21.633988488,
+      "sent": 10818,
+      "failed": 0,
+      "why": {},
+      "seconds_from_the_first_to_the_last_failure": 0,
+      "P50": 1.505341,
+      "P99": 2.72088
+    },
+    {
+      "name": "roll back",
+      "seconds": 21.095976014,
+      "sent": 10548,
+      "failed": 0,
+      "why": {},
+      "seconds_from_the_first_to_the_last_failure": 0,
+      "P50": 1.467129,
+      "P99": 2.481207
+    },
+    {
+      "name": "scale from 3 to 5",
+      "seconds": 17.986336895,
+      "sent": 8993,
+      "failed": 0,
+      "why": {},
+      "seconds_from_the_first_to_the_last_failure": 0,
+      "P50": 1.4732809999999998,
+      "P99": 2.525153
+    },
+    {
+      "name": "scale from 5 to 3",
+      "seconds": 15.689900766000001,
+      "sent": 7845,
+      "failed": 0,
+      "why": {},
+      "seconds_from_the_first_to_the_last_failure": 0,
+      "P50": 1.485751,
+      "P99": 2.661518
+    },
+    {
+      "name": "scale by itself",
+      "seconds": 32.578253833,
+      "sent": 16290,
+      "failed": 0,
+      "why": {},
+      "seconds_from_the_first_to_the_last_failure": 0,
+      "P50": 1.466923,
+      "P99": 2.4790889999999997
+    },
+    {
+      "name": "lose a machine",
+      "seconds": 99.716913802,
+      "sent": 49858,
+      "failed": 8117,
+      "why": {
+        "DeadlineExceeded": 1783,
+        "Unavailable": 6333,
+        "degraded": 1
+      },
+      "seconds_from_the_first_to_the_last_failure": 59.206,
+      "P50": 1.422951,
+      "P99": 1001.135214
+    },
+    {
+      "name": "the machine comes back",
+      "seconds": 17.323908133,
+      "sent": 8664,
+      "failed": 0,
+      "why": {},
+      "seconds_from_the_first_to_the_last_failure": 0,
+      "P50": 1.460547,
+      "P99": 2.4416640000000003
+    }
+  ],
+  "admitted": 60492,
+  "violations": []
+}

@@ -4,7 +4,15 @@ Follows [Keep a Changelog](https://keepachangelog.com) and [Semantic Versioning]
 
 ## Unreleased
 
+## 1.0.0-rc.1 - 2026-12-27
+
+A candidate for v1. Six of 25 targets have no passing result yet: [latency and the 24-hour soak](https://github.com/Siddhesh-source/seki/issues/128), [outages and overload](https://github.com/Siddhesh-source/seki/issues/51). No independent person has reviewed its security.
+
 ### Added
+- An image, a Helm chart, Compose with dashboards and alarms, runbooks, and `seki-probe`, which checks from outside that a limit holds.
+- `seki restored` and `seki release`: strict limits stay closed after a restore from a backup.
+- Signed releases with a list of contents and provenance, and `deploy/verify.sh` to check one.
+- Metrics for the revision of the policies and the memory of Redis.
 - Limits across regions, limits that follow signals of the service behind them, and weighted shares with reserves.
 - Budgets for hot keys (the `leased` profile), a memory of refusals, and limits on work in progress over REST and gRPC.
 - A control plane: versions of policies, shadow, canary, rollback, simulation, roles, an audit log, and `sekictl`.

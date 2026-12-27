@@ -12,6 +12,12 @@ go run ./cmd/seki -config examples/dev/seki.json
 
 It says `ready`. Leave it running, and open a second terminal in the same folder.
 
+Without Go, `docker compose -f deploy/compose/compose.yaml up -d` does the same, with a control plane and the policies in PostgreSQL. It needs them once:
+
+```sh
+docker compose -f deploy/compose/compose.yaml run --rm sekictl -reason "the first limits" apply /etc/seki/shop.json
+```
+
 The limits are in [`examples/dev/shop.json`](../examples/dev/shop.json). A policy matches a request by its **descriptors**: names and values such as `user` and `endpoint`. The policy `login` counts for each user.
 
 ## 2. Start an application
@@ -67,4 +73,4 @@ Stop Seki with Ctrl-C, and log in as `carol`. The application still answers: its
 
 The example has no encryption, and a token that everybody knows. [Operations](OPERATIONS.md#7-configuration) describes a real node.
 
-To clean up: `docker rm -f seki-redis`.
+To clean up: `docker rm -f seki-redis`, or `docker compose -f deploy/compose/compose.yaml down -v`.

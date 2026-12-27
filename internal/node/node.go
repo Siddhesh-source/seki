@@ -188,6 +188,7 @@ func (n *Node) open(ctx, work context.Context, c *Config) (map[string]*decision.
 		if err := n.add(work, "redis", r, c.Redis.Pool, time.Duration(c.Redis.Timeout)); err != nil {
 			return nil, err
 		}
+		n.tel.Fullness(work, r.Fullness)
 		n.region = lease.NewRegion(r.Client())
 		call := func(ctx context.Context, f func(context.Context) error) error { return n.gates[0].Call(ctx, "", f) }
 		n.shares, n.fair = adaptive.New(r.Client(), call), fair.New(r.Client(), call)
@@ -346,6 +347,8 @@ func (n *Node) listen(ctx context.Context, c *Config, svc *service.Service, id *
 		// Now and then a client connects anew, so that new nodes get their share.
 		grpc.KeepaliveParams(keepalive.ServerParameters{MaxConnectionIdle: 5 * time.Minute, MaxConnectionAge: 10 * time.Minute,
 			MaxConnectionAgeGrace: time.Minute, Time: time.Minute, Timeout: 20 * time.Second}),
+		// Clients may look every 10 seconds whether this node is still there.
+		grpc.KeepaliveEnforcementPolicy(keepalive.EnforcementPolicy{MinTime: 5 * time.Second}),
 	}
 	serveREST := func() error { return n.rest.Serve(rest) }
 	if c.TLS != nil {

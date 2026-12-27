@@ -370,3 +370,11 @@ All are maintained by their projects or foundations. `buf` generates code and is
 **Choice:** one, before the limit. A script divides each round by weight and demand, after it has set the reserves aside. Whoever passes goes on to the limit.
 **Why:** a class with a reserve is a member with a reserve. The scripts of the limits stay as they were proven, and a mistake in the shares cannot let too much through. A flood is refused with one call.
 **Cost:** a second call for what is allowed. Demand is known one round late, so a new member may wait that long. An unused reserve is not used by anybody.
+
+### D-058 · After a restore, strict limits count as used up
+2026-12-27
+**Context:** a backup of PostgreSQL does not know what was counted after it. Going on from there would grant quota twice.
+**Options:** new keys, so that everything starts afresh; marking each row as closed; one mark for the whole database that every decision looks at.
+**Choice:** the last. A limit whose state is older than the mark, or that has none, is judged as if it was used up at that moment.
+**Why:** it also covers keys that the backup never had, which no change of rows can. The usual rules decide when there is room again, so nothing has to be cleaned up.
+**Cost:** a look at a table with a few rows in each strict decision. Somebody has to run a command after a restore: a failover looks the same to a node, and must not close anything.

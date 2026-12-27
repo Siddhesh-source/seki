@@ -5,7 +5,7 @@
 
 **A distributed rate limiter in Go, Redis and PostgreSQL that says exactly how far it can be trusted.**
 
-> **Status: early.** Several limits are decided in one step on [Redis](docs/ALGORITHMS.md), or on PostgreSQL where [nothing acknowledged may be lost](docs/CONSISTENCY.md). A node answers over REST, gRPC and the protocol of Envoy, and there are [SDKs](sdk) for four languages. When its store is away, each policy's [failure mode](docs/CONSISTENCY.md#5-failures) decides. [Progress](PHASE.md)
+> **Status: release candidate.** v1 waits for benchmarks that need [a machine of their own](https://github.com/Siddhesh-source/seki/issues/128). Several limits are decided in one step on [Redis](docs/ALGORITHMS.md), or on PostgreSQL where [nothing acknowledged may be lost](docs/CONSISTENCY.md). A node answers over REST, gRPC and the protocol of Envoy, and there are [SDKs](sdk) for four languages. When its store is away, each policy's [failure mode](docs/CONSISTENCY.md#5-failures) decides. [Progress](PHASE.md)
 
 A limit kept in the memory of each server grows with every server you add. Seki keeps one count for all of them, and has an answer for the day that count is out of reach.
 
@@ -26,7 +26,7 @@ flowchart LR
 - **Failure is a setting.** Each policy fails open, closed or to a local limit, and the answer says that it is degraded.
 - **Claims need evidence.** CI refuses to call a ticket done while a requirement has no proof or a benchmark misses its target.
 
-## Planned for v1
+## What is in it
 
 | | |
 |---|---|
@@ -39,7 +39,7 @@ flowchart LR
 
 One node answered [11,000 decisions a second](bench/results/B06.json) for ten minutes, three times, with [not one admission too many](bench/results/B08.json). Three nodes did [87%](bench/results/B09.json) of three times the work of one. All of it ran on one laptop.
 
-**One target is missed:** 99% of decisions should take at most 5 ms, and the median of three runs was [5.8 ms](bench/results/B07.json). v1 does not ship until that is met. [All targets](bench/targets.json)
+**One target is missed:** 99% of decisions should take at most 5 ms, and the median of three runs was [5.8 ms](bench/results/B07.json). v1.0.0 does not ship until that is met. [All targets](bench/targets.json)
 
 ## Documents
 
@@ -71,6 +71,8 @@ Ask four times. The fourth answer is a refusal:
 $ curl localhost:8080/v1/decisions -H 'Authorization: Bearer seki_example' \
     -d '{"descriptors": {"tenant": "t-7", "user": "u-42", "endpoint": "login"}}'
 ```
+
+**On Kubernetes:** `helm install seki oci://ghcr.io/siddhesh-source/charts/seki --version 1.0.0-rc.1`, with [your settings](docs/OPERATIONS.md#1-ways-to-run-it). [`deploy/verify.sh`](deploy/verify.sh) checks a release first.
 
 The example has no TLS and a credential that everybody knows. [Operations](docs/OPERATIONS.md#7-configuration) describes a real node.
 

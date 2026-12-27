@@ -162,7 +162,9 @@ func TestRegionUsedUp(t *testing.T) {
 			t.Fatalf("got %+v", a)
 		}
 	}
-	if took := time.Since(start); took > 100*time.Millisecond || allowed > 10 {
+	// Each way to the coordinator takes 100 ms, so 100 of them would take ten
+	// seconds. The rest is for a busy machine.
+	if took := time.Since(start); took > time.Second || allowed > 10 {
 		t.Errorf("100 refusals took %s, and %d were allowed", took, allowed)
 	}
 }

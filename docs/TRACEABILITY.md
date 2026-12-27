@@ -65,15 +65,15 @@ Nothing is "almost done". A ticket is Done only when all its rows are Proven.
 | R-SEC-4 | Trusted proxies | 10 | T7 | Proven | [Forged addresses](../sdk/go/limit/limit_test.go) |
 | R-SEC-5 | Scans, SBOM, signatures, way to report a weakness | 10, 14 | T10 | Planned | |
 | R-OBS-1 | Metrics, traces, JSON logs, health checks | 12 | T4 | Proven | `TestNothingLeaks` and `TestHealth` in [this test](../internal/node/node_test.go) |
-| R-OBS-2 | Dashboards, service targets, tested alarms | 12 | T10 | Planned | |
+| R-OBS-2 | Dashboards, service targets, tested alarms | 12 | T10 | Proven | [Every alarm](../bench/results/raw/alarms.json) triggered on purpose and arrived; [dashboard](../deploy/grafana/seki.json) |
 | R-PRF-1 | Load rig, reproducible reports, regression gate | 11 | T1 | Proven | [Rig](../internal/load/load_test.go), [B01](../bench/results/B01.json), [gate](../cmd/repocheck/repocheck_test.go) |
 | R-PRF-2 | Final performance report, profiles before and after | 11 | T10 | Planned | |
 | R-DEP-1 | Images: multi-stage, non-root, amd64 and arm64, reproducible | 14 | T10 | Planned | |
-| R-DEP-2 | Kubernetes and Helm, autoscaling, disruption, network rules | 14 | T10 | Planned | |
-| R-DEP-3 | Compose and local Kubernetes quickstarts | 14 | T10 | Planned | |
+| R-DEP-2 | Kubernetes and Helm, autoscaling, disruption, network rules | 14 | T10 | Proven | [A cluster](../bench/results/raw/kubernetes.json) upgraded, scaled and missing a machine, under load |
+| R-DEP-3 | Compose and local Kubernetes quickstarts | 14 | T10 | Proven | [Compose](../deploy/compose/compose.yaml), tried in [CI](../.github/workflows/ci.yml); [kind](../cmd/cluster/main.go) |
 | R-DEP-4 | CI gates and signed releases with provenance | 14 | T10 | Planned | |
-| R-DEP-5 | Backup, restore, disaster recovery | 14 | T10 | Planned | |
-| R-DOC-1 | Guides, references, samples, runbooks | 15 | T10 | Planned | |
+| R-DEP-5 | Backup, restore, disaster recovery | 14 | T10 | Proven | [B25](../bench/results/B25.json), [`TestRestored`](../internal/algorithm/postgres_test.go), [how to](OPERATIONS.md#5-backup-and-recovery) |
+| R-DOC-1 | Guides, references, samples, runbooks | 15 | T10 | Proven | [Guide](GUIDE.md), [operations](OPERATIONS.md), [runbooks](RUNBOOKS.md), [samples](../examples) |
 
 ## Acceptance scenarios
 
@@ -97,6 +97,6 @@ Described in [`PROOF.md`](PROOF.md) §2.
 | A14 | Scenario A14 | 13 | T9 | Proven | `TestReserve` in [this test](../internal/fair/fair_test.go), [a noisy tenant](../internal/node/fair_test.go) |
 | A15 | Scenario A15 | 13 | T9 | Proven | `TestSwingingLoad` in [this test](../internal/adaptive/adaptive_test.go) |
 | A16 | Scenario A16 | 13 | T6 | Proven | [From shadow to rollback](../internal/node/policies_test.go), [stable share](../internal/decision/release_test.go) |
-| A17 | Scenario A17 | 13 | T10 | Planned | |
+| A17 | Scenario A17 | 13 | T10 | Proven | [Raw output](../bench/results/raw/kubernetes.json) of [the trial](../cmd/cluster/main.go) |
 | A18 | Scenario A18 | 13 | T7 | Proven | [Installed, contract, loss, repetitions](../internal/node/sdks_test.go), [a real Envoy](../internal/node/realenvoy_test.go) |
-| A19 | Scenario A19 | 13 | T10 | Planned | |
+| A19 | Scenario A19 | 13 | T10 | Proven | [B25](../bench/results/B25.json); a lost region in [T9](../PHASE.md) |

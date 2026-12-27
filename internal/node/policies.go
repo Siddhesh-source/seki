@@ -41,6 +41,21 @@ func Install(ctx context.Context, c *Config) error {
 	return control.Install(ctx, dsn)
 }
 
+// Restore closes all strict limits, or releases them. See storage.Restored.
+func Restore(ctx context.Context, c *Config, release bool, reason string) error {
+	if c.Postgres == nil {
+		return errors.New("the configuration has no postgres, so there are no strict limits")
+	}
+	dsn, err := secret(c.Postgres.DSNFile)
+	if err != nil {
+		return err
+	}
+	if release {
+		return storage.Release(ctx, dsn, reason)
+	}
+	return storage.Restored(ctx, dsn, reason)
+}
+
 // compile checks a document against the backends of this node. The keys of a
 // shadow are apart from all others; 0 is no shadow.
 func (n *Node) compile(document string, shadow int64) (namespace string, _ *decision.Engine, _ error) {
@@ -106,6 +121,7 @@ func (n *Node) follow(ctx, work context.Context, c *Config, svc *service.Service
 			return func() {
 				running[s.Namespace] = r.Engine
 				svc.SetRelease(s.Namespace, r)
+				n.tel.Revision(s.Namespace, s.Revision)
 			}, nil
 		}}
 	if err := f.Start(ctx); err != nil {
