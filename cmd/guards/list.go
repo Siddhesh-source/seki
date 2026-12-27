@@ -330,4 +330,6 @@ var guards = []guard{
 		"math.max(0.1, 1 - m[LATE])", "1", "TestLateStart", "./internal/fair"},
 	{"the probe asks every node", "cmd/seki-probe/main.go",
 		"%len(clients)", "%1", "TestAllNodes", "./cmd/seki-probe"},
+	{"a restore closes strict limits", "internal/algorithm/postgres.sql",
+		"IF restored IS NOT NULL THEN", "IF false THEN", "TestRestored", "./internal/algorithm"},
 }
