@@ -3,6 +3,7 @@
 package rig
 
 import (
+	"cmp"
 	"context"
 	"encoding/json"
 	"errors"
@@ -32,6 +33,7 @@ type Rig struct {
 	Control  string                // DSN of the store of policies, instead of files
 	Through  func(node int) string // where a node finds Redis, if not at Redis
 	Postgres func(node int) string // DSN for strict and regional limits, if there are any
+	Program  string                // to run instead of the one that New has built
 
 	folder, token string
 	policies      []string
@@ -134,7 +136,7 @@ func (r *Rig) With(ctx context.Context, n, cores int, f func(*Nodes) error) erro
 		}
 	}()
 	all.start = func(i int) error {
-		c := exec.CommandContext(ctx, filepath.Join(r.folder, "seki"), "-config", filepath.Join(r.folder, fmt.Sprintf("node%d.json", i)))
+		c := exec.CommandContext(ctx, cmp.Or(r.Program, filepath.Join(r.folder, "seki")), "-config", filepath.Join(r.folder, fmt.Sprintf("node%d.json", i)))
 		c.Stderr = os.Stderr
 		c.Env = append(os.Environ(), fmt.Sprintf("GOMAXPROCS=%d", cores))
 		if err := c.Start(); err != nil {
